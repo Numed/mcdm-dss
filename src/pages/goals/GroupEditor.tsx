@@ -1,5 +1,6 @@
-import { ClipboardPaste, Plus, Trash2 } from 'lucide-react'
+import { ClipboardPaste, FileSpreadsheet, Plus, Trash2 } from 'lucide-react'
 import type { ClipboardEvent } from 'react'
+import { pickGroupSpreadsheet } from '@/app/excelImport'
 import { notifyPaste, notifyRemoved } from '@/app/notify'
 import { cellFlag } from '@/app/validation'
 import { AltDot } from '@/components/app/AltDot'
@@ -74,10 +75,19 @@ export function GroupEditor(props: GroupEditorProps) {
             className="h-10 max-w-xl text-base font-semibold"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            title="Замінює критерії групи. Перший аркуш: рядки - критерії, стовпці - альтернативи, стовпець «Напрям» (max / min) за бажанням"
+            onClick={() => pickGroupSpreadsheet(goalId, group.id)}
+          >
+            <FileSpreadsheet />
+            Імпорт з Excel
+          </Button>
           <Button variant="outline" size="sm" onClick={() => void pasteFromButton()}>
             <ClipboardPaste />
-            Вставити з Excel
+            Вставити з буфера
           </Button>
           <Button
             variant="ghost"
@@ -180,7 +190,7 @@ export function GroupEditor(props: GroupEditorProps) {
         </table>
         {group.criteria.length === 0 && (
           <p className="px-4 py-6 text-center text-[13px] text-muted-foreground">
-            Група порожня. Додайте критерій або вставте таблицю з Excel.
+            Група порожня. Додайте критерій або імпортуйте таблицю з Excel.
           </p>
         )}
       </div>

@@ -7,6 +7,7 @@ import { bankDemo, createId } from '@/core/presets'
 import type { SecurityLevel } from '@/core/security'
 import { isProject } from '@/core/validate'
 import { parseLocaleNumber } from '@/lib/parse'
+import type { ImportedCriterion } from '@/lib/spreadsheet'
 import { safeStorage } from './storage'
 
 export const ALTERNATIVE_COLOR_COUNT = 8
@@ -60,6 +61,7 @@ type ProjectActions = {
   setCriterionValues: (goalId: string, groupId: string, cells: CellPatch[]) => void
   removeCriterion: (goalId: string, groupId: string, criterionId: string) => void
   pasteIntoGroup: (goalId: string, groupId: string, startRow: number, startCol: number, rows: string[][]) => PasteSummary
+  importGroupCriteria: (goalId: string, groupId: string, rows: ImportedCriterion[]) => void
   pasteDirectScores: (startGoal: number, startAlternative: number, rows: string[][]) => PasteSummary
   undo: () => void
   redo: () => void
@@ -427,6 +429,29 @@ export const useProjectStore = create<ProjectState>()(
         })
         return summary
       },
+      importGroupCriteria: (goalId, groupId, rows) =>
+        set((state) => {
+          const project = state.project
+          const next = mapGroup(project, goalId, groupId, (group) => ({
+            ...group,
+            criteria: rows.map((row, index) => {
+              const name = row.name || `Критерій ${index + 1}`
+              const previous = group.criteria.find((criterion) => criterion.name === name)
+              const values: Record<string, number> = {}
+              project.alternatives.forEach((alternative, column) => {
+                values[alternative.id] = row.values[column] ?? 0
+              })
+              return {
+                ...newCriterion(project, index + 1),
+                name,
+                direction: row.direction ?? previous?.direction ?? 'benefit',
+                values,
+              }
+            }),
+          }))
+          resetCursor()
+          return commit(state, next)
+        }),
       pasteDirectScores: (startGoal, startAlternative, rows) => {
         const summary: PasteSummary = { values: 0, names: 0, created: 0, skipped: 0 }
         set((state) => {
