@@ -1,5 +1,5 @@
 import { ClipboardPaste, FileSpreadsheet, Plus, Trash2 } from 'lucide-react'
-import type { ClipboardEvent } from 'react'
+import { type ClipboardEvent, useEffect, useRef } from 'react'
 import { pickGroupSpreadsheet } from '@/app/excelImport'
 import { notifyPaste, notifyRemoved } from '@/app/notify'
 import { cellFlag } from '@/app/validation'
@@ -42,6 +42,13 @@ export function GroupEditor(props: GroupEditorProps) {
   const removeCriterion = useProjectStore((state) => state.removeCriterion)
   const pasteIntoGroup = useProjectStore((state) => state.pasteIntoGroup)
   const onGridKeys = useGridKeys()
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const cells = gridRef.current?.querySelectorAll<HTMLInputElement>('input[inputmode="decimal"]') ?? []
+    const empty = [...cells].find((cell) => cell.value === '')
+    empty?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [])
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
     const position = readGridPosition(event.target)
@@ -107,6 +114,7 @@ export function GroupEditor(props: GroupEditorProps) {
       </div>
 
       <div
+        ref={gridRef}
         className="max-h-[min(62vh,640px)] overflow-auto rounded-lg border bg-card"
         onKeyDown={onGridKeys}
         onPaste={handlePaste}
@@ -206,7 +214,7 @@ export function GroupEditor(props: GroupEditorProps) {
             комірки
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-warning/30" aria-hidden /> нуль
+            <span className="size-2.5 rounded-sm bg-warning/40" aria-hidden /> порожньо або нуль
           </span>
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-sm bg-destructive/25" aria-hidden /> помилка

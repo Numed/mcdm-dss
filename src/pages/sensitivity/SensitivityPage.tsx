@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
-import { useAnalysis } from '@/app/useAnalysis'
+import { useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { AltDot } from '@/components/app/AltDot'
 import { Callout } from '@/components/app/Callout'
+import { IncompleteNotice } from '@/components/app/IncompleteNotice'
 import { PageHeader } from '@/components/app/PageHeader'
 import { BumpChart, type BumpSeries } from '@/components/charts/BumpChart'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -114,7 +115,7 @@ function Heatmap(props: HeatmapProps) {
 }
 
 export function SensitivityPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const meta = useResultMeta(project, analysis)
   const nameById = useMemo(() => new Map(project.alternatives.map((alt) => [alt.id, alt.name])), [project.alternatives])
@@ -143,6 +144,8 @@ export function SensitivityPage() {
         title="Аналіз чутливості"
         description="Наскільки стійке рішення до похибок у даних і до зміни параметрів методу: порядку середнього t, термів вектора задоволення і порогу безпеки."
       />
+
+      <IncompleteNotice />
 
       <RobustnessCard nameById={nameById} colorById={meta.colorById} />
 

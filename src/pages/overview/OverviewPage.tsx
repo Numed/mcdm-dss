@@ -2,7 +2,7 @@ import { ArrowRight, CircleAlert, CircleCheck, CircleDashed, TriangleAlert } fro
 import type { LucideIcon } from 'lucide-react'
 import { type RouteId, routeHref } from '@/app/routes'
 import { TEMPLATES } from '@/app/templates'
-import { useAnalysis, useIssues, useRobustness } from '@/app/useAnalysis'
+import { useAnalysis, useCompleteProject, useIssues, useRobustness } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { type Issue, criteriaCount } from '@/app/validation'
 import { AltDot } from '@/components/app/AltDot'
@@ -14,7 +14,6 @@ import type { AnalysisResult } from '@/core/analysis'
 import type { Project } from '@/core/model'
 import { correlationColor } from '@/lib/colors'
 import { cn, formatFixed, formatPercent, formatVector, pluralUk } from '@/lib/utils'
-import { useProjectStore } from '@/store/projectStore'
 import { useUiStore } from '@/store/uiStore'
 
 type StageStatus = 'ok' | 'warning' | 'error' | 'skipped'
@@ -131,7 +130,7 @@ function StageCard(props: StageCardProps) {
 }
 
 export function OverviewPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const issues = useIssues()
   const meta = useResultMeta(project, analysis)

@@ -1,4 +1,5 @@
 import type { AnalysisResult } from '@/core/analysis'
+import { completeProject, hasValue, isComplete } from '@/core/completeness'
 import type { Project } from '@/core/model'
 import { pluralUk } from '@/lib/utils'
 import type { RouteId } from './routes'
@@ -14,10 +15,10 @@ export type Issue = {
   groupId?: string
 }
 
-export type CellFlag = 'negative' | 'zero-cost' | 'zero' | null
+export type CellFlag = 'empty' | 'negative' | 'zero-cost' | 'zero' | null
 
 export function cellFlag(value: number | undefined, direction: 'benefit' | 'cost'): CellFlag {
-  if (value === undefined || !Number.isFinite(value)) return 'zero'
+  if (!hasValue(value)) return 'empty'
   if (value < 0) return 'negative'
   if (value === 0 && direction === 'cost') return 'zero-cost'
   if (value === 0) return 'zero'
@@ -74,6 +75,19 @@ export function validateProject(project: Project, analysis: AnalysisResult): Iss
             groupId: group.id,
           })
         }
+        const incomplete = project.alternatives.filter((alternative) =>
+          group.criteria.some((criterion) => !hasValue(criterion.values[alternative.id])),
+        )
+        if (incomplete.length > 0) {
+          issues.push({
+            id: `incomplete-${group.id}`,
+            level: 'warning',
+            route: 'goals',
+            message: `«${group.name}»: заповніть порожні комірки для ${incomplete.map((item) => `«${item.name}»`).join(', ')}`,
+            goalId: goal.id,
+            groupId: group.id,
+          })
+        }
         let negative = 0
         let zeroCost = 0
         group.criteria.forEach((criterion) => {
@@ -106,6 +120,15 @@ export function validateProject(project: Project, analysis: AnalysisResult): Iss
       })
     })
   } else {
+    const incomplete = project.alternatives.filter((alternative) => !isComplete(project, alternative.id))
+    if (incomplete.length > 0) {
+      issues.push({
+        id: 'direct-incomplete',
+        level: 'warning',
+        route: 'goals',
+        message: `Заповніть оцінки для ${incomplete.map((item) => `«${item.name}»`).join(', ')}`,
+      })
+    }
     project.goals.forEach((goal) => {
       const outside = project.alternatives.filter((alternative) => {
         const value = goal.directScores[alternative.id] ?? 0
@@ -123,7 +146,7 @@ export function validateProject(project: Project, analysis: AnalysisResult): Iss
     })
   }
 
-  if (project.alternatives.length >= 2 && analysis.ranking.length === 0) {
+  if (completeProject(project).alternatives.length >= 1 && analysis.ranking.length === 0) {
     issues.push({
       id: 'security-none',
       level: 'warning',

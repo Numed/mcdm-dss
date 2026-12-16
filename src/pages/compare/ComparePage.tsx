@@ -2,11 +2,12 @@ import { ClipboardCopy, GitCompareArrows } from 'lucide-react'
 import { copyTableForWord } from '@/app/exportResults'
 import { comparisonTable } from '@/app/resultTables'
 import { routeHref } from '@/app/routes'
-import { useAnalysis } from '@/app/useAnalysis'
+import { useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { AltDot } from '@/components/app/AltDot'
 import { Callout } from '@/components/app/Callout'
 import { EmptyState } from '@/components/app/EmptyState'
+import { IncompleteNotice } from '@/components/app/IncompleteNotice'
 import { PageHeader } from '@/components/app/PageHeader'
 import { BumpChart } from '@/components/charts/BumpChart'
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,6 @@ import { spearman } from '@/core/compare'
 import type { MethodRanking } from '@/core/compareProject'
 import { correlationColor } from '@/lib/colors'
 import { cn, formatFixed } from '@/lib/utils'
-import { useProjectStore } from '@/store/projectStore'
 
 type MethodColumnProps = {
   title: string
@@ -116,7 +116,7 @@ function CorrelationCard(props: CorrelationCardProps) {
 }
 
 export function ComparePage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const meta = useResultMeta(project, analysis)
   const comparison = analysis.comparison
@@ -161,6 +161,8 @@ export function ComparePage() {
           )
         }
       />
+
+      <IncompleteNotice />
 
       <div className="grid gap-6 lg:grid-cols-3">
         {comparison.methods.map((method, index) => (

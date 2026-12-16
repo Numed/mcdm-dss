@@ -1,11 +1,10 @@
 import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from 'lucide-react'
 import { type ComponentType, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { navigate, readRouteParam } from '@/app/routes'
-import { useAnalysis } from '@/app/useAnalysis'
+import { useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useProjectStore } from '@/store/projectStore'
 import {
   CompareSlide,
   ConclusionSlide,
@@ -56,7 +55,7 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function PresentationPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const meta = useResultMeta(project, analysis)
   const [index, setIndex] = useState(initialSlide)

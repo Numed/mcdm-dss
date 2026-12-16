@@ -34,6 +34,7 @@ const CELL_BASE =
 
 function flagClass(flag: CellFlag | undefined): string {
   if (flag === 'negative' || flag === 'zero-cost') return 'bg-destructive/10 text-destructive'
+  if (flag === 'empty') return 'bg-warning/25'
   if (flag === 'zero') return 'bg-warning/10'
   return ''
 }
@@ -41,7 +42,8 @@ function flagClass(flag: CellFlag | undefined): string {
 function flagTitle(flag: CellFlag | undefined): string | undefined {
   if (flag === 'negative') return 'Від’ємне значення: функція належності дорівнюватиме 0'
   if (flag === 'zero-cost') return 'Нуль у критерії мінімізації: min/x не визначено'
-  if (flag === 'zero') return 'Нульове або порожнє значення'
+  if (flag === 'zero') return 'Нульове значення'
+  if (flag === 'empty') return 'Порожньо: альтернатива не враховується, доки не введено всі дані'
   return undefined
 }
 

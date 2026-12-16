@@ -2,10 +2,11 @@ import { ClipboardCopy, Download, ShieldOff } from 'lucide-react'
 import { copyTableForWord, exportResultsXlsx } from '@/app/exportResults'
 import { rankingTable } from '@/app/resultTables'
 import { routeHref } from '@/app/routes'
-import { useAnalysis } from '@/app/useAnalysis'
+import { useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { Callout } from '@/components/app/Callout'
 import { EmptyState } from '@/components/app/EmptyState'
+import { IncompleteNotice } from '@/components/app/IncompleteNotice'
 import { PageHeader } from '@/components/app/PageHeader'
 import { Tex } from '@/components/app/Tex'
 import { GoalSpaceChart } from '@/components/charts/GoalSpaceChart'
@@ -20,7 +21,7 @@ import { RankingTable } from './RankingTable'
 import { ResultsHero } from './ResultsHero'
 
 export function ResultsPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const meta = useResultMeta(project, analysis)
   const goalCount = project.goals.length
@@ -48,14 +49,23 @@ export function ResultsPage() {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title="Результати" />
+        <IncompleteNotice />
         <Card>
           <EmptyState
             icon={ShieldOff}
             title="Немає допустимих альтернатив"
-            description={`Жодна альтернатива не пройшла критерій безпеки B${project.minSecurityLevel}. Знизьте поріг або змініть вхідні дані.`}
+            description={
+              project.alternatives.length === 0
+                ? 'Жодна альтернатива не має повного набору даних. Заповніть порожні комірки.'
+                : `Жодна альтернатива не пройшла критерій безпеки B${project.minSecurityLevel}. Знизьте поріг або змініть вхідні дані.`
+            }
             action={
               <Button asChild size="sm">
-                <a href={routeHref('params')}>Відкрити параметри</a>
+                {project.alternatives.length === 0 ? (
+                  <a href={routeHref('goals')}>Заповнити дані</a>
+                ) : (
+                  <a href={routeHref('params')}>Відкрити параметри</a>
+                )}
               </Button>
             }
           />
@@ -71,6 +81,8 @@ export function ResultsPage() {
         description="Альтернативи ранжовано за близькістю до вектора задоволення T серед тих, що пройшли критерій безпеки."
         actions={actions}
       />
+
+      <IncompleteNotice />
 
       <ResultsHero project={project} analysis={analysis} meta={meta} />
 

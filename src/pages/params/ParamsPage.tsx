@@ -1,8 +1,9 @@
 import { Trophy } from 'lucide-react'
 import { useMemo } from 'react'
-import { analyzeCached, useAnalysis } from '@/app/useAnalysis'
+import { analyzeCached, useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { AltDot } from '@/components/app/AltDot'
+import { IncompleteNotice } from '@/components/app/IncompleteNotice'
 import { PageHeader } from '@/components/app/PageHeader'
 import { type RadioCardOption, RadioCardGroup } from '@/components/app/RadioCard'
 import { Tex } from '@/components/app/Tex'
@@ -116,7 +117,7 @@ function SecurityScale(props: SecurityScaleProps) {
 }
 
 export function ParamsPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const setSatisfactionTerm = useProjectStore((state) => state.setSatisfactionTerm)
   const setMinSecurityLevel = useProjectStore((state) => state.setMinSecurityLevel)
   const setPowerMeanOrder = useProjectStore((state) => state.setPowerMeanOrder)
@@ -170,6 +171,8 @@ export function ParamsPage() {
         title="Параметри"
         description="Вектор задоволення, критерій безпеки та налаштування методу множення матриць. Результати перераховуються одразу."
       />
+
+      <IncompleteNotice />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">

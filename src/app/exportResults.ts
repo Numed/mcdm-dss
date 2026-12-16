@@ -2,10 +2,10 @@ import { toast } from 'sonner'
 import { downloadText, fileSlug } from '@/lib/download'
 import { useProjectStore } from '@/store/projectStore'
 import { type Cell, type DataTable, cellText, comparisonTable, isNumericCell, rankingTable, summaryTable } from './resultTables'
-import { analyzeCached } from './useAnalysis'
+import { analyzeCached, completeProjectCached } from './useAnalysis'
 
 function currentTables(): DataTable[] {
-  const project = useProjectStore.getState().project
+  const project = completeProjectCached(useProjectStore.getState().project)
   const analysis = analyzeCached(project)
   const tables = [rankingTable(project, analysis), summaryTable(project, analysis)]
   const comparison = comparisonTable(project, analysis)
@@ -19,7 +19,7 @@ function csvEscape(value: string): string {
 }
 
 export function exportResultsCsv(): void {
-  const project = useProjectStore.getState().project
+  const project = completeProjectCached(useProjectStore.getState().project)
   const table = currentTables()[0]
   const lines = [table.headers, ...table.rows.map((row) => row.map(cellText))].map((row) => row.map(csvEscape).join(';'))
   const name = `${fileSlug(project.title)}-results.csv`
@@ -34,7 +34,7 @@ function toSheetCell(cell: Cell): Cell {
 }
 
 export async function exportResultsXlsx(): Promise<void> {
-  const project = useProjectStore.getState().project
+  const project = completeProjectCached(useProjectStore.getState().project)
   const XLSX = await import('xlsx')
   const workbook = XLSX.utils.book_new()
   const sheetNames = ['Ранжування', 'Параметри', 'Порівняння']

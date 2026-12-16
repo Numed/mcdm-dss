@@ -23,7 +23,7 @@ async function importGroupFile(file: File, goalId: string, groupId: string): Pro
   store.importGroupCriteria(goalId, groupId, criteria)
   const missing = criteria.reduce((total, item) => total + item.values.filter((value) => value === null).length, 0)
   const notes: string[] = []
-  if (missing > 0) notes.push(`Порожніх комірок, замінених на 0: ${missing}.`)
+  if (missing > 0) notes.push(`Порожніх комірок: ${missing}, їх треба заповнити.`)
   if (criteria.some((item) => item.direction === null)) notes.push('Перевірте напрям max / min.')
   toast.success(`Імпортовано ${criteria.length} ${pluralUk(criteria.length, 'критерій', 'критерії', 'критеріїв')}`, {
     description: notes.join(' ') || file.name,

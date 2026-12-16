@@ -6,6 +6,7 @@ import type { Alternative, Criterion, CriteriaGroup, Goal, InputMode, Project } 
 import { bankDemo, createId } from '@/core/presets'
 import type { SecurityLevel } from '@/core/security'
 import { isProject } from '@/core/validate'
+import { completeProject } from '@/core/completeness'
 import { parseLocaleNumber } from '@/lib/parse'
 import type { ImportedCriterion } from '@/lib/spreadsheet'
 import { safeStorage } from './storage'
@@ -139,7 +140,7 @@ function mapCriterion(
 
 function newCriterion(project: Project, index: number): Criterion {
   const values: Record<string, number> = {}
-  project.alternatives.forEach((alternative) => {
+  completeProject(project).alternatives.forEach((alternative) => {
     values[alternative.id] = 1
   })
   return { id: createId('crit'), name: `Критерій ${index}`, direction: 'benefit', values }
@@ -187,14 +188,6 @@ export const useProjectStore = create<ProjectState>()(
           return commit(state, {
             ...project,
             alternatives: [...project.alternatives, alternative],
-            goals: project.goals.map((goal) => ({
-              ...goal,
-              directScores: { ...goal.directScores, [id]: 0.5 },
-              groups: goal.groups.map((group) => ({
-                ...group,
-                criteria: group.criteria.map((criterion) => ({ ...criterion, values: { ...criterion.values, [id]: 1 } })),
-              })),
-            })),
           })
         }),
       renameAlternative: (id, name) =>
@@ -246,7 +239,7 @@ export const useProjectStore = create<ProjectState>()(
         set((state) => {
           const project = state.project
           const directScores: Record<string, number> = {}
-          project.alternatives.forEach((alt) => {
+          completeProject({ ...project, inputMode: 'direct' }).alternatives.forEach((alt) => {
             directScores[alt.id] = 0.5
           })
           const goal: Goal = {
@@ -439,7 +432,8 @@ export const useProjectStore = create<ProjectState>()(
               const previous = group.criteria.find((criterion) => criterion.name === name)
               const values: Record<string, number> = {}
               project.alternatives.forEach((alternative, column) => {
-                values[alternative.id] = row.values[column] ?? 0
+                const value = row.values[column]
+                if (value !== null && value !== undefined) values[alternative.id] = value
               })
               return {
                 ...newCriterion(project, index + 1),

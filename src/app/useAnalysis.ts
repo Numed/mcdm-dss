@@ -1,4 +1,5 @@
 import { type AnalysisResult, analyze } from '@/core/analysis'
+import { completeProject } from '@/core/completeness'
 import type { Project } from '@/core/model'
 import { type RobustnessResult, robustnessAnalysis } from '@/core/robustness'
 import { useProjectStore } from '@/store/projectStore'
@@ -14,9 +15,23 @@ export function analyzeCached(project: Project): AnalysisResult {
   return result
 }
 
+const completeCache = new WeakMap<Project, Project>()
+
+export function completeProjectCached(project: Project): Project {
+  const cached = completeCache.get(project)
+  if (cached) return cached
+  const result = completeProject(project)
+  completeCache.set(project, result)
+  return result
+}
+
+// The project as the calculation sees it: without alternatives that still have empty cells.
+export function useCompleteProject(): Project {
+  return completeProjectCached(useProjectStore((state) => state.project))
+}
+
 export function useAnalysis(): AnalysisResult {
-  const project = useProjectStore((state) => state.project)
-  return analyzeCached(project)
+  return analyzeCached(useCompleteProject())
 }
 
 const issueCache = new WeakMap<Project, Issue[]>()
@@ -25,7 +40,7 @@ export function useIssues(): Issue[] {
   const project = useProjectStore((state) => state.project)
   const cached = issueCache.get(project)
   if (cached) return cached
-  const issues = validateProject(project, analyzeCached(project))
+  const issues = validateProject(project, analyzeCached(completeProjectCached(project)))
   issueCache.set(project, issues)
   return issues
 }
@@ -44,6 +59,5 @@ export function robustnessCached(project: Project, noise: number): RobustnessRes
 }
 
 export function useRobustness(noise: number): RobustnessResult {
-  const project = useProjectStore((state) => state.project)
-  return robustnessCached(project, noise)
+  return robustnessCached(useCompleteProject(), noise)
 }

@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { copyTableForWord, exportResultsXlsx } from '@/app/exportResults'
 import { type Cell, type DataTable, cellText, comparisonTable, isNumericCell, rankingTable, summaryTable } from '@/app/resultTables'
 import { routeHref } from '@/app/routes'
-import { robustnessCached, useAnalysis } from '@/app/useAnalysis'
+import { robustnessCached, useAnalysis, useCompleteProject } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { GoalSpaceChart } from '@/components/charts/GoalSpaceChart'
 import { RadarChart } from '@/components/charts/RadarChart'
@@ -13,7 +13,6 @@ import type { AnalysisResult } from '@/core/analysis'
 import type { Project } from '@/core/model'
 import { orderSensitivity } from '@/core/sensitivity'
 import { formatFixed, formatNumber, formatPercent, stripGoalPrefix } from '@/lib/utils'
-import { useProjectStore } from '@/store/projectStore'
 
 type ReportTableProps = {
   number: number
@@ -180,7 +179,7 @@ function robustnessTable(project: Project): DataTable {
 }
 
 export function ReportPage() {
-  const project = useProjectStore((state) => state.project)
+  const project = useCompleteProject()
   const analysis = useAnalysis()
   const meta = useResultMeta(project, analysis)
   const [date] = useState(formatToday)

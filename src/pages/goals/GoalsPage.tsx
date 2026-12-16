@@ -96,7 +96,9 @@ export function GoalsPage() {
           alternatives={project.alternatives}
           colorById={meta.colorById}
           aggregation={aggregation}
-          goalScores={analysis.alternatives.map((alt) => alt.goalScores[goalIndex] ?? 0)}
+          goalScores={project.alternatives.map(
+            (item) => analysis.alternatives.find((alt) => alt.id === item.id)?.goalScores[goalIndex] ?? null,
+          )}
           canRemove={project.goals.length > 1}
           showGroups={criteriaMode}
           onOpenGroup={(groupId) => selectTree({ kind: 'group', goalId: goal.id, groupId })}

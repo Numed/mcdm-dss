@@ -17,7 +17,7 @@ type GoalEditorProps = {
   alternatives: Alternative[]
   colorById: Map<string, string>
   aggregation: GoalAggregation | null
-  goalScores: number[]
+  goalScores: (number | null)[]
   canRemove: boolean
   showGroups: boolean
   onOpenGroup: (groupId: string) => void
@@ -125,7 +125,11 @@ export function GoalEditor(props: GoalEditorProps) {
                 <AltDot color={colorById.get(alternative.id) ?? 'var(--primary)'} />
                 <span className="truncate">{alternative.name}</span>
               </span>
-              <MiniBar value={goalScores[index] ?? 0} width="w-24" />
+              {goalScores[index] === null ? (
+                <span className="text-xs text-muted-foreground">не заповнено</span>
+              ) : (
+                <MiniBar value={goalScores[index] ?? 0} width="w-24" />
+              )}
             </li>
           ))}
         </ul>

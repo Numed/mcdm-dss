@@ -4,6 +4,7 @@ import { notifyPaste } from '@/app/notify'
 import { AltDot } from '@/components/app/AltDot'
 import { GridNumberCell, GridTextCell } from '@/components/app/DataGrid'
 import { Button } from '@/components/ui/button'
+import { hasValue } from '@/core/completeness'
 import type { Project } from '@/core/model'
 import { SATISFACTION_TERMS } from '@/core/satisfaction'
 import { readGridPosition, useGridKeys } from '@/lib/grid'
@@ -76,6 +77,7 @@ export function DirectScoresEditor(props: DirectScoresEditorProps) {
                       row={rowIndex}
                       col={columnIndex + 1}
                       value={goal.directScores[alternative.id]}
+                      flag={hasValue(goal.directScores[alternative.id]) ? null : 'empty'}
                       min={0}
                       max={1}
                       ariaLabel={`${goal.name}: ${alternative.name}`}

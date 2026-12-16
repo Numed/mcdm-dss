@@ -1,6 +1,7 @@
-import { GripVertical, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { notifyRemoved } from '@/app/notify'
+import { navigate } from '@/app/routes'
 import { useAnalysis, useIssues } from '@/app/useAnalysis'
 import { useResultMeta } from '@/app/useResultMeta'
 import { issuesForRoute } from '@/app/validation'
@@ -12,9 +13,11 @@ import { SecurityBadge } from '@/components/app/SecurityBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { completeness, hasValue } from '@/core/completeness'
 import { altColorVar, goalColorVar } from '@/lib/colors'
 import { formatRank } from '@/lib/ranking'
 import { cn, formatFixed, pluralUk } from '@/lib/utils'
+import { useUiStore } from '@/store/uiStore'
 import { ALTERNATIVE_COLOR_COUNT, useProjectStore } from '@/store/projectStore'
 
 type DragState = {
@@ -77,7 +80,21 @@ export function AlternativesPage() {
   const meta = useResultMeta(project, analysis)
   const issues = issuesForRoute(useIssues(), 'alternatives')
   const [drag, setDrag] = useState<DragState | null>(null)
+  const selectTree = useUiStore((state) => state.selectTree)
   const count = project.alternatives.length
+
+  const openMissing = (alternativeId: string) => {
+    for (const goal of project.goals) {
+      const group = goal.groups.find((item) =>
+        item.criteria.some((criterion) => !hasValue(criterion.values[alternativeId])),
+      )
+      if (group) {
+        selectTree({ kind: 'group', goalId: goal.id, groupId: group.id })
+        break
+      }
+    }
+    navigate('goals')
+  }
 
   const focusNewest = () => {
     requestAnimationFrame(() => {
@@ -129,7 +146,8 @@ export function AlternativesPage() {
             </thead>
             <tbody>
               {project.alternatives.map((alternative, index) => {
-                const result = analysis.alternatives[index]
+                const result = analysis.alternatives.find((item) => item.id === alternative.id)
+                const data = completeness(project, alternative.id)
                 const rank = meta.rankById.get(alternative.id)
                 const slot = alternative.color ?? index
                 const isDragged = drag?.from === index
@@ -202,17 +220,33 @@ export function AlternativesPage() {
                         />
                       </div>
                     </td>
-                    {meta.goalLabels.map((label, goalIndex) => (
+                    {!result && (
+                      <td colSpan={meta.goalLabels.length + 2} className="px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openMissing(alternative.id)}
+                          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-2.5 text-xs font-medium outline-none hover:bg-warning/20 focus-visible:ring-2 focus-visible:ring-ring/50"
+                        >
+                          Заповніть дані: {data.filled} з {data.total}
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </button>
+                      </td>
+                    )}
+                    {result && meta.goalLabels.map((label, goalIndex) => (
                       <td key={label} className="px-3">
-                        <MiniBar value={result?.goalScores[goalIndex] ?? 0} color={goalColorVar(goalIndex)} width="w-14" />
+                        <MiniBar value={result.goalScores[goalIndex] ?? 0} color={goalColorVar(goalIndex)} width="w-14" />
                       </td>
                     ))}
-                    <td className="px-3">
-                      {result && <SecurityBadge level={result.securityLevel} passes={result.passesSecurity} />}
-                    </td>
-                    <td className="px-3 text-right font-semibold num">
-                      {rank ? formatRank(rank) : <span className="text-xs font-normal text-muted-foreground">відсіяно</span>}
-                    </td>
+                    {result && (
+                      <>
+                        <td className="px-3">
+                          <SecurityBadge level={result.securityLevel} passes={result.passesSecurity} />
+                        </td>
+                        <td className="px-3 text-right font-semibold num">
+                          {rank ? formatRank(rank) : <span className="text-xs font-normal text-muted-foreground">відсіяно</span>}
+                        </td>
+                      </>
+                    )}
                     <td className="pr-2 text-right">
                       <Button
                         variant="ghost"
