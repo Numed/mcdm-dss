@@ -141,7 +141,7 @@ export function GroupEditor(props: GroupEditorProps) {
           <tbody>
             {group.criteria.map((criterion, rowIndex) => (
               <tr key={criterion.id} className="group/row">
-                <td className="sticky left-0 z-10 border-r border-b bg-card p-0 group-hover/row:bg-muted/40">
+                <td className="sticky left-0 z-10 border-r border-b bg-card p-0 group-hover/row:bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]">
                   <div className="flex items-center">
                     <span className="w-9 shrink-0 pl-3 text-xs text-muted-foreground num">k{rowIndex + 1}</span>
                     <GridTextCell
