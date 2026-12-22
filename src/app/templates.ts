@@ -1,7 +1,7 @@
 import type { Project } from '@/core/model'
-import { articleExample, bankDemo, emptyProject } from '@/core/presets'
+import { articleExample, bankDemo, emptyProject, supplierDemo } from '@/core/presets'
 
-export type TemplateId = 'bank' | 'article' | 'empty'
+export type TemplateId = 'bank' | 'supplier' | 'article' | 'empty'
 
 export type Template = {
   id: TemplateId
@@ -16,6 +16,12 @@ export const TEMPLATES: Template[] = [
     title: 'Демо: банки',
     description: '6 банків, 2 цілі, 4 групи і 10 кількісних показників',
     create: bankDemo,
+  },
+  {
+    id: 'supplier',
+    title: 'Демо: постачальники',
+    description: '7 постачальників, 2 цілі, 4 групи і 9 кількісних показників',
+    create: supplierDemo,
   },
   {
     id: 'article',

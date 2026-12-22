@@ -139,6 +139,75 @@ export function bankDemo(): Project {
   }
 }
 
+export function supplierDemo(): Project {
+  const alternatives = buildAlternatives([
+    'Постачальник А',
+    'Постачальник Б',
+    'Постачальник В',
+    'Постачальник Г',
+    'Постачальник Д',
+    'Постачальник Е',
+    'Постачальник Є',
+  ])
+  return {
+    title: 'Демо: вибір постачальника комплектуючих',
+    alternatives,
+    inputMode: 'criteria',
+    powerMeanOrder: 1,
+    goalNormalization: 'max',
+    minSecurityLevel: 2,
+    goals: [
+      buildGoal(
+        {
+          name: 'G1: надійність поставок',
+          satisfactionTerm: 4,
+          groups: [
+            {
+              name: 'Якість продукції',
+              criteria: [
+                { name: 'Частка браку, %', direction: 'cost', values: [0.8, 2.6, 1.2, 9.6, 0.4, 3.4, 1.9] },
+                { name: 'Гарантійний строк, міс.', direction: 'benefit', values: [24, 12, 18, 2, 36, 9, 18] },
+              ],
+            },
+            {
+              name: 'Логістика',
+              criteria: [
+                { name: 'Поставки вчасно, %', direction: 'benefit', values: [96, 87, 93, 52, 99, 81, 90] },
+                { name: 'Термін поставки, днів', direction: 'cost', values: [12, 7, 9, 18, 24, 6, 10] },
+                { name: 'Досвід на ринку, років', direction: 'benefit', values: [18, 8, 14, 1, 27, 5, 11] },
+              ],
+            },
+          ],
+        },
+        alternatives,
+      ),
+      buildGoal(
+        {
+          name: 'G2: економічна вигідність',
+          satisfactionTerm: 3,
+          groups: [
+            {
+              name: 'Ціна',
+              criteria: [
+                { name: 'Ціна одиниці, грн', direction: 'cost', values: [1380, 1060, 1190, 820, 1890, 900, 1150] },
+                { name: 'Знижка за обсяг, %', direction: 'benefit', values: [3, 8, 5, 14, 1, 11, 6] },
+              ],
+            },
+            {
+              name: 'Умови оплати',
+              criteria: [
+                { name: 'Відстрочка платежу, днів', direction: 'benefit', values: [30, 45, 30, 14, 10, 21, 45] },
+                { name: 'Мінімальна партія, шт.', direction: 'cost', values: [500, 200, 300, 1000, 1500, 150, 250] },
+              ],
+            },
+          ],
+        },
+        alternatives,
+      ),
+    ],
+  }
+}
+
 export function emptyProject(): Project {
   const alternatives = buildAlternatives(['Альтернатива 1', 'Альтернатива 2', 'Альтернатива 3'])
   return {
