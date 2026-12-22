@@ -141,13 +141,13 @@ export function bankDemo(): Project {
 
 export function supplierDemo(): Project {
   const alternatives = buildAlternatives([
-    'Постачальник А',
-    'Постачальник Б',
-    'Постачальник В',
-    'Постачальник Г',
-    'Постачальник Д',
-    'Постачальник Е',
-    'Постачальник Є',
+    'Фірма А',
+    'Фірма Б',
+    'Фірма В',
+    'Фірма Г',
+    'Фірма Д',
+    'Фірма Е',
+    'Фірма Є',
   ])
   return {
     title: 'Демо: вибір постачальника комплектуючих',
@@ -189,14 +189,14 @@ export function supplierDemo(): Project {
             {
               name: 'Ціна',
               criteria: [
-                { name: 'Ціна одиниці, грн', direction: 'cost', values: [1380, 1060, 1190, 820, 1890, 900, 1150] },
+                { name: 'Ціна одиниці, грн', direction: 'cost', values: [1380, 1060, 1190, 820, 1890, 900, 1290] },
                 { name: 'Знижка за обсяг, %', direction: 'benefit', values: [3, 8, 5, 14, 1, 11, 6] },
               ],
             },
             {
               name: 'Умови оплати',
               criteria: [
-                { name: 'Відстрочка платежу, днів', direction: 'benefit', values: [30, 45, 30, 14, 10, 21, 45] },
+                { name: 'Відстрочка платежу, днів', direction: 'benefit', values: [30, 45, 30, 14, 10, 21, 40] },
                 { name: 'Мінімальна партія, шт.', direction: 'cost', values: [500, 200, 300, 1000, 1500, 150, 250] },
               ],
             },
