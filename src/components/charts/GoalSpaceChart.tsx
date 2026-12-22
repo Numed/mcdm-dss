@@ -63,7 +63,8 @@ const MARGIN_BOTTOM = 48
 const TICKS = [0, 0.2, 0.4, 0.6, 0.8, 1]
 const LEVELS: SecurityLevel[] = [1, 2, 3, 4, 5]
 const LABEL_HEIGHT = 14
-const CHAR_WIDTH = 6.3
+const CHAR_WIDTH = 6.9
+const LABEL_GAP = 4
 const TARGET_ID = '__target__'
 const TERM_STEPS = 5
 const TERM_TICKS = [0, 1, 2, 3, 4, 5]
@@ -94,6 +95,10 @@ function overlap(a: Box, b: Box): number {
   return width * height
 }
 
+function inflate(box: Box, by: number): Box {
+  return { x: box.x - by, y: box.y - by, width: box.width + by * 2, height: box.height + by * 2 }
+}
+
 function placeLabels(points: PointInput[], obstacles: Box[], bounds: Box): PlacedLabel[] {
   const placed: Box[] = []
   const pointBoxes = points.map((point) => ({ x: point.x - 7, y: point.y - 7, width: 14, height: 14 }))
@@ -108,7 +113,7 @@ function placeLabels(points: PointInput[], obstacles: Box[], bounds: Box): Place
       let cost = order * 0.5
       if (box.x < bounds.x || box.x + box.width > bounds.x + bounds.width) cost += 5000
       if (box.y < bounds.y || box.y + box.height > bounds.y + bounds.height) cost += 5000
-      for (const other of placed) cost += overlap(box, other) * 4
+      for (const other of placed) cost += overlap(inflate(box, LABEL_GAP), other) * 4
       for (const other of pointBoxes) cost += overlap(box, other) * 3
       for (const other of obstacles) cost += overlap(box, other) * 3
       if (cost < bestCost) {
